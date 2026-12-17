@@ -903,6 +903,49 @@ public const int COINIT_APARTMENTTHREADED = 0x2;
             return TaskbarPosition.Bottom;
         }
 
+        private static bool TryTaskbarAnchor(POINT cursor, MONITORINFO mi, float scale, bool autoHide,
+            ref TaskbarPosition side, out int inset) {
+            inset = 0;
+            if (IsCursorOnTaskbar(cursor, mi, side)) return true;
+            if (!autoHide) return false;
+
+            RECT screen = mi.rcMonitor;
+            foreach (string cls in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" }) {
+                IntPtr bar = IntPtr.Zero;
+                while ((bar = FindWindowEx(IntPtr.Zero, bar, cls, null!)) != IntPtr.Zero) {
+                    if (!GetWindowRect(bar, out var r)) continue;
+                    int w = r.right - r.left;
+                    int h = r.bottom - r.top;
+                    if (w <= 0 || h <= 0) continue;
+                    bool horizontal = w >= h;
+                    int thickness = horizontal ? h : w;
+                    if (thickness < 24 * scale || thickness > 240 * scale) continue;
+
+                    if (horizontal) {
+                        if (cursor.X < r.left || cursor.X >= r.right) continue;
+                        if (r.bottom <= screen.top || r.top >= screen.bottom) continue;
+                        if (Math.Abs(r.top - screen.top) <= h && cursor.Y < screen.top + h)
+                            side = TaskbarPosition.Top;
+                        else if (Math.Abs(r.bottom - screen.bottom) <= h && cursor.Y >= screen.bottom - h)
+                            side = TaskbarPosition.Bottom;
+                        else continue;
+                    }
+                    else {
+                        if (cursor.Y < r.top || cursor.Y >= r.bottom) continue;
+                        if (r.right <= screen.left || r.left >= screen.right) continue;
+                        if (Math.Abs(r.left - screen.left) <= w && cursor.X < screen.left + w)
+                            side = TaskbarPosition.Left;
+                        else if (Math.Abs(r.right - screen.right) <= w && cursor.X >= screen.right - w)
+                            side = TaskbarPosition.Right;
+                        else continue;
+                    }
+                    inset = thickness;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static void PositionWindowAboveTaskbar(IntPtr hWnd, bool show = true, POINT? cursorOverride = null) { 
             try {
                 if (!GetWindowRect(hWnd, out RECT wr)) { Debug.WriteLine("[Pos] GetWindowRect failed"); return; }
@@ -919,20 +962,20 @@ public const int COINIT_APARTMENTTHREADED = 0x2;
                 if (!GetMonitorInfo(monitor, ref mi)) { Debug.WriteLine("[Pos] GetMonitorInfo failed"); return; }
 
                 float dpiScale = GetDpiScaleForMonitor(monitor);
-                int baseTaskbarH = 52;
                 bool autoHide = IsTaskbarAutoHide();
                 TaskbarPosition tbPos = GetTaskbarPosition(mi);
 
-                int spacing;
-                if (autoHide) {
-                    spacing = IsCursorOnTaskbar(cursor, mi, tbPos)
-                        ? (int)Math.Round(baseTaskbarH * dpiScale)
-                        : (int)Math.Round(11 * dpiScale);    // 6 + 5 original logic
-                }
-                else {
-                    spacing = tbPos == TaskbarPosition.Top
-                        ? (int)Math.Round(10 * dpiScale)
-                        : (int)Math.Round(6 * dpiScale);
+                bool anchored = TryTaskbarAnchor(cursor, mi, dpiScale, autoHide, ref tbPos, out int inset);
+                int gap = SettingsHelper.GetCurrentSettings().PopupGap;
+                int spacing = anchored ? (int)Math.Round(gap * dpiScale)
+                    : (int)Math.Round((autoHide ? 11 : tbPos == TaskbarPosition.Top ? 10 : 6) * dpiScale);
+                if (anchored && inset > 0) {
+                    switch (tbPos) {
+                        case TaskbarPosition.Top: mi.rcWork.top = Math.Max(mi.rcWork.top, mi.rcMonitor.top + inset); break;
+                        case TaskbarPosition.Bottom: mi.rcWork.bottom = Math.Min(mi.rcWork.bottom, mi.rcMonitor.bottom - inset); break;
+                        case TaskbarPosition.Left: mi.rcWork.left = Math.Max(mi.rcWork.left, mi.rcMonitor.left + inset); break;
+                        case TaskbarPosition.Right: mi.rcWork.right = Math.Min(mi.rcWork.right, mi.rcMonitor.right - inset); break;
+                    }
                 }
 
                 int x = cursor.X - windowWidth / 2;
@@ -941,7 +984,7 @@ public const int COINIT_APARTMENTTHREADED = 0x2;
                 switch (tbPos) {
                     case TaskbarPosition.Top:
                     case TaskbarPosition.Bottom:
-                        if (IsCursorOnTaskbar(cursor, mi, tbPos)) {
+                        if (anchored) {
                             y = tbPos == TaskbarPosition.Top
                                 ? mi.rcWork.top + spacing
                                 : mi.rcWork.bottom - windowHeight - spacing;
@@ -983,6 +1026,10 @@ public const int COINIT_APARTMENTTHREADED = 0x2;
                 if (x < mi.rcWork.left) x = mi.rcWork.left;
                 if (x + windowWidth > mi.rcWork.right) x = mi.rcWork.right - windowWidth;
 
+                if (anchored) {
+                    x = Math.Clamp(x, mi.rcWork.left, Math.Max(mi.rcWork.left, mi.rcWork.right - windowWidth));
+                    y = Math.Clamp(y, mi.rcWork.top, Math.Max(mi.rcWork.top, mi.rcWork.bottom - windowHeight));
+                }
                 Debug.WriteLine($"PositionAboveTaskbar → X={x}, Y={y}");
                 Debug.WriteLine($"[PosDbg] cursor={cursor.X},{cursor.Y} work={mi.rcWork.top}-{mi.rcWork.bottom} mon={mi.rcMonitor.bottom} autoHide={autoHide} spacing={spacing} h={windowHeight} y={y}");
                 SetWindowPos(hWnd, IntPtr.Zero, x, y, 0, 0,

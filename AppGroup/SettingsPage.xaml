@@ -340,6 +340,26 @@
                     </Grid>
                 </Border>
 
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="120"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <TextBlock Text="Distance from taskbar" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock Text="Space between a pinned group popup and the taskbar"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <Slider x:Name="GapSlider" Width="136" Minimum="0" Maximum="40" StepFrequency="1" Value="12"/>
+                            <TextBlock x:Name="GapValue" Width="48" VerticalAlignment="Center" TextAlignment="Right"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <TextBlock VerticalAlignment="Center" Text="Others" FontWeight="SemiBold" Margin="5,30,5,5"/>
                 <Border Style="{StaticResource SettingsCardStyle}">
                     <Grid>

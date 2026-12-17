@@ -37,6 +37,7 @@ namespace AppGroup {
                 PopupTintHexBox.TextChanged += PopupTintHexBox_TextChanged;
                 CornerRadiusSlider.ValueChanged += PopupSlider_ValueChanged;
                 OpacitySlider.ValueChanged += PopupSlider_ValueChanged;
+                GapSlider.ValueChanged += PopupSlider_ValueChanged;
                 // Wire up toggle events after loading to prevent firing during init
 
                 SystemTrayToggle.Toggled += SystemTrayToggle_Toggled;
@@ -101,6 +102,7 @@ namespace AppGroup {
                 }
                 CornerRadiusSlider.Value = _settings.PopupCornerRadius;
                 OpacitySlider.Value = _settings.PopupOpacity;
+                GapSlider.Value = _settings.PopupGap;
                 UpdateSliderLabels();
                 UpdateTintHexVisibility();
                 RefreshStyleControlsState();
@@ -232,6 +234,7 @@ namespace AppGroup {
         private void UpdateSliderLabels() {
             CornerRadiusValue.Text = $"{(int)CornerRadiusSlider.Value} px";
             OpacityValue.Text = $"{(int)OpacitySlider.Value}%";
+            GapValue.Text = $"{(int)GapSlider.Value} px";
         }
 
         private void RefreshStyleControlsState() {
@@ -327,6 +330,7 @@ namespace AppGroup {
             _settings.PopupStyle = (PopupStyleComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Default";
             _settings.PopupCornerRadius = (int)CornerRadiusSlider.Value;
             _settings.PopupOpacity = (int)OpacitySlider.Value;
+            _settings.PopupGap = (int)GapSlider.Value;
             string tintTag = (PopupTintComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Auto";
             if (tintTag == "Custom") {
                 if (SettingsHelper.TryParseHexColor(PopupTintHexBox.Text, out _, out _, out _))

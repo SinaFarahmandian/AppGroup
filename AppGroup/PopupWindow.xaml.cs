@@ -836,6 +836,14 @@ namespace AppGroup {
         private void UpdateMainGridBackground(UISettings uiSettings) {
             var settings = SettingsHelper.GetCurrentSettings();
             string popupTheme = settings?.PopupTheme ?? "WindowsMode";
+            if (_appliedPopupStyle != "Default") {
+                ApplyChromeStyle(settings!, _appliedPopupStyle);
+                return;
+            }
+            PopupChrome.Background = null;
+            PopupChrome.BorderBrush = null;
+            PopupChrome.BorderThickness = new Thickness(0);
+            PopupChrome.CornerRadius = new CornerRadius(0);
 
             // Accent color only applies to WindowsMode (it's a Windows/taskbar-level setting)
             if (popupTheme == "WindowsMode"
@@ -1307,6 +1315,11 @@ xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
 
         private async Task InitializeWindow() {
             var settings = await SettingsHelper.LoadSettingsAsync();
+            string effectiveStyle = GetEffectiveStyle(settings);
+            ApplyWindowChrome(effectiveStyle);
+            double chromePad = effectiveStyle == "Default" ? 0 : CHROME_PAD;
+            PopupChrome.Padding = new Thickness(chromePad);
+            UpdateMainGridBackground(_uiSettings);
             int maxPathItems = 1;
             int maxColumns = 1;
             bool groupHeader = false;
@@ -1385,8 +1398,9 @@ xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
             int scaledHeight = (int)(dynamicHeight * scaleFactor);
             if (groupHeader) scaledHeight += (int)(40 * scaleFactor);
 
-            int finalWidth = scaledWidth + (int)(30 * scaleFactor);
-            int finalHeight = scaledHeight + (int)(20 * scaleFactor);
+            int chromeExtra = (int)Math.Round((chromePad + PopupChrome.BorderThickness.Left) * 2 * scaleFactor);
+            int finalWidth = scaledWidth + (int)(30 * scaleFactor) + chromeExtra;
+            int finalHeight = scaledHeight + (int)(20 * scaleFactor) + chromeExtra;
             if (layout == "Card" && groupHeader) finalHeight += (int)(15 * scaleFactor);
             int screenHeight = (int)DisplayArea.Primary.WorkArea.Height;
             int maxAllowedHeight = screenHeight - 30;

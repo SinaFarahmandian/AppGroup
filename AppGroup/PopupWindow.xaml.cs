@@ -1155,6 +1155,7 @@ xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
                 };
                 _gridView.ItemContainerTransitions = null;
                 _gridView.Transitions = null;
+                ApplyItemHoverStyle(_gridView);
 
                 _gridView.RightTapped += GridView_RightTapped;
                 _gridView.DragItemsCompleted += GridView_DragItemsCompleted;

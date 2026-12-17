@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using System;
 using WinRT.Interop;
@@ -146,6 +147,70 @@ namespace AppGroup {
                 @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
             object? value = key?.GetValue("EnableTransparency");
             return value is not int flag || flag != 0;
+        }
+
+        private void ApplyItemHoverStyle(GridView gridView) {
+            string style = GetEffectiveStyle(SettingsHelper.GetCurrentSettings());
+            if (style == "Default") return;
+
+            ElementTheme theme = ResolveAppModeTheme();
+            bool isDark = theme == ElementTheme.Dark ||
+                (theme == ElementTheme.Default && Application.Current.RequestedTheme == ApplicationTheme.Dark);
+
+            string shade = isDark ? "FFFFFF" : "000000";
+            string hover = "#" + (isDark ? "22" : "18") + shade;
+            string pressed = "#" + (isDark ? "38" : "2A") + shade;
+
+            string xaml = @"<Style xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation""
+                xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"" TargetType=""GridViewItem"">
+            <Setter Property=""Background"" Value=""Transparent""/>
+            <Setter Property=""Padding"" Value=""0""/>
+            <Setter Property=""Margin"" Value=""0""/>
+            <Setter Property=""MinWidth"" Value=""0""/>
+            <Setter Property=""MinHeight"" Value=""0""/>
+            <Setter Property=""UseSystemFocusVisuals"" Value=""True""/>
+            <Setter Property=""HorizontalContentAlignment"" Value=""Center""/>
+            <Setter Property=""VerticalContentAlignment"" Value=""Center""/>
+            <Setter Property=""Template"">
+                <Setter.Value>
+                    <ControlTemplate TargetType=""GridViewItem"">
+                        <Grid Background=""Transparent"">
+                            <Border x:Name=""Tile"" Margin=""2"" CornerRadius=""8"" Background=""Transparent""/>
+                            <ContentPresenter
+                                Content=""{TemplateBinding Content}""
+                                ContentTemplate=""{TemplateBinding ContentTemplate}""
+                                ContentTransitions=""{TemplateBinding ContentTransitions}""
+                                HorizontalAlignment=""{TemplateBinding HorizontalContentAlignment}""
+                                VerticalAlignment=""{TemplateBinding VerticalContentAlignment}""
+                                Padding=""{TemplateBinding Padding}""/>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name=""CommonStates"">
+                                    <VisualState x:Name=""Normal""/>
+                                    <VisualState x:Name=""PointerOver"">
+                                        <VisualState.Setters>
+                                            <Setter Target=""Tile.Background"" Value=""__HOVER__""/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name=""Pressed"">
+                                        <VisualState.Setters>
+                                            <Setter Target=""Tile.Background"" Value=""__PRESSED__""/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name=""PointerOverPressed"">
+                                        <VisualState.Setters>
+                                            <Setter Target=""Tile.Background"" Value=""__PRESSED__""/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>";
+
+            xaml = xaml.Replace("__HOVER__", hover).Replace("__PRESSED__", pressed);
+            gridView.ItemContainerStyle = (Style)XamlReader.Load(xaml);
         }
     }
 }

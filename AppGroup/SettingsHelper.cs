@@ -26,6 +26,7 @@ namespace AppGroup {
             public string PopupStyle { get; set; } = "Default";
             public int PopupCornerRadius { get; set; } = 8;
             public int PopupOpacity { get; set; } = 60;
+            public int PopupBlurStrength { get; set; } = 75;
             public int PopupGap { get; set; } = 12;
             public string PopupTintColor { get; set; } = "Auto";
         }
@@ -36,9 +37,11 @@ namespace AppGroup {
         private static void Normalize(AppSettings settings) {
             settings.PopupCornerRadius = Math.Clamp(settings.PopupCornerRadius, 0, 40);
             settings.PopupOpacity = Math.Clamp(settings.PopupOpacity, 0, 100);
+            settings.PopupBlurStrength = Math.Clamp(settings.PopupBlurStrength, 0, 100);
             settings.PopupGap = Math.Clamp(settings.PopupGap, 0, 40);
             if (settings.PopupStyle != "Default" && settings.PopupStyle != "Rounded"
-                && settings.PopupStyle != "Solid" && settings.PopupStyle != "Glass" && settings.PopupStyle != "Blur")
+                && settings.PopupStyle != "Solid" && settings.PopupStyle != "Glass" && settings.PopupStyle != "Blur"
+                && settings.PopupStyle != "SoftBlur")
                 settings.PopupStyle = "Default";
 
             if (TryParseHexColor(settings.PopupTintColor, out _, out _, out _))

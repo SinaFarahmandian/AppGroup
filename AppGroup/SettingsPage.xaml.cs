@@ -37,6 +37,7 @@ namespace AppGroup {
                 PopupTintHexBox.TextChanged += PopupTintHexBox_TextChanged;
                 CornerRadiusSlider.ValueChanged += PopupSlider_ValueChanged;
                 OpacitySlider.ValueChanged += PopupSlider_ValueChanged;
+                BlurStrengthSlider.ValueChanged += PopupSlider_ValueChanged;
                 GapSlider.ValueChanged += PopupSlider_ValueChanged;
                 // Wire up toggle events after loading to prevent firing during init
 
@@ -102,6 +103,7 @@ namespace AppGroup {
                 }
                 CornerRadiusSlider.Value = _settings.PopupCornerRadius;
                 OpacitySlider.Value = _settings.PopupOpacity;
+                BlurStrengthSlider.Value = _settings.PopupBlurStrength;
                 GapSlider.Value = _settings.PopupGap;
                 UpdateSliderLabels();
                 UpdateTintHexVisibility();
@@ -234,6 +236,7 @@ namespace AppGroup {
         private void UpdateSliderLabels() {
             CornerRadiusValue.Text = $"{(int)CornerRadiusSlider.Value} px";
             OpacityValue.Text = $"{(int)OpacitySlider.Value}%";
+            BlurStrengthValue.Text = $"{(int)BlurStrengthSlider.Value}%";
             GapValue.Text = $"{(int)GapSlider.Value} px";
         }
 
@@ -243,8 +246,10 @@ namespace AppGroup {
             bool appMode = theme == "AppMode";
 
             PopupStyleComboBox.IsEnabled = appMode;
-            CornerRadiusSlider.IsEnabled = appMode && style != "Default" && style != "Blur";
-            OpacitySlider.IsEnabled = appMode && (style == "Rounded" || style == "Glass" || style == "Blur");
+            bool softBlur = style == "SoftBlur";
+            BlurStrengthCard.Visibility = appMode && softBlur ? Visibility.Visible : Visibility.Collapsed;
+            CornerRadiusSlider.IsEnabled = appMode && style != "Default" && style != "Blur" && !softBlur;
+            OpacitySlider.IsEnabled = appMode && (style == "Rounded" || style == "Glass" || style == "Blur" || softBlur);
             PopupTintComboBox.IsEnabled = appMode && style != "Default";
             PopupTintHexBox.IsEnabled = appMode && style != "Default";
             PopupStyleInfoBar.IsOpen = !appMode;
@@ -330,6 +335,7 @@ namespace AppGroup {
             _settings.PopupStyle = (PopupStyleComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Default";
             _settings.PopupCornerRadius = (int)CornerRadiusSlider.Value;
             _settings.PopupOpacity = (int)OpacitySlider.Value;
+            _settings.PopupBlurStrength = (int)BlurStrengthSlider.Value;
             _settings.PopupGap = (int)GapSlider.Value;
             string tintTag = (PopupTintComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Auto";
             if (tintTag == "Custom") {

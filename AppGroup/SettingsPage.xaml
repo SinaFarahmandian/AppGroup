@@ -262,7 +262,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
                             <TextBlock Text="Popup style" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Blur uses Windows acrylic and system corners. If transparency is unavailable, the background is solid."
+                            <TextBlock Text="Blur and Soft Blur use system corners. Soft Blur requires Windows 11 and transparency effects."
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>
@@ -273,6 +273,7 @@
                             <ComboBoxItem Content="Solid" Tag="Solid"/>
                             <ComboBoxItem Content="Glass" Tag="Glass"/>
                             <ComboBoxItem Content="Blur" Tag="Blur"/>
+                            <ComboBoxItem Content="Soft Blur" Tag="SoftBlur"/>
                         </ComboBox>
                     </Grid>
                 </Border>
@@ -297,6 +298,26 @@
                     </Grid>
                 </Border>
 
+                <Border x:Name="BlurStrengthCard" Visibility="Collapsed" Style="{StaticResource SettingsCardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="120"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <TextBlock Text="Blur strength" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock Text="Blend the clear background with the Windows blur effect."
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <Slider x:Name="BlurStrengthSlider" Width="136" Minimum="0" Maximum="100" StepFrequency="1" Value="75"/>
+                            <TextBlock x:Name="BlurStrengthValue" Width="48" VerticalAlignment="Center" TextAlignment="Right"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Border Style="{StaticResource SettingsCardStyle}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -305,7 +326,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
                             <TextBlock Text="Background opacity" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Tint strength for Rounded, Glass and Blur."
+                            <TextBlock Text="Controls how much of the tint color covers the background."
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>

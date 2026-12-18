@@ -233,6 +233,7 @@ namespace AppGroup {
             _groupFilter = groupFilter;
             this.Title = "Popup Window";
 
+            Closed += (_, _) => ReleaseSoftBlur();
             _windowHelper = new WindowHelper(this);
             _windowHelper.SetSystemBackdrop(WindowHelper.BackdropType.AcrylicBase);
             _windowHelper.IsMaximizable = false;

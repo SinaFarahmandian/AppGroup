@@ -13,20 +13,33 @@ namespace AppGroup {
         private const double CHROME_PAD = 12;
         private string _appliedPopupStyle = "Default";
         private WindowFrameHelper.FrameState? _savedFrame;
+        private SoftBlurLayer? _softBlur;
+
+        private void ReleaseSoftBlur() {
+            _softBlur?.Dispose();
+            _softBlur = null;
+        }
 
         private void ApplyWindowChrome(string style) {
             if (style == _appliedPopupStyle) return;
+            ReleaseSoftBlur();
             _appliedPopupStyle = style;
             IntPtr hwnd = this.GetWindowHandle();
 
-            bool blur = style == "Blur";
+            bool blur = style == "Blur" || style == "SoftBlur";
             if (style == "Default" || blur) {
                 WindowFrameHelper.RestoreFrame(hwnd, ref _savedFrame);
                 _windowHelper.IsResizable = true;
                 _windowHelper.HasBorder = true;
-                _windowHelper.SetSystemBackdrop(blur
-                    ? WindowHelper.BackdropType.AcrylicThin
-                    : WindowHelper.BackdropType.AcrylicBase);
+                if (style == "SoftBlur") {
+                    _windowHelper.SetSystemBackdrop(WindowHelper.BackdropType.None);
+                    this.SystemBackdrop = new TransparentTintBackdrop();
+                }
+                else {
+                    _windowHelper.SetSystemBackdrop(blur
+                        ? WindowHelper.BackdropType.AcrylicThin
+                        : WindowHelper.BackdropType.AcrylicBase);
+                }
                 int cornerPref = blur ? 2 : 0;
                 int borderColor = blur ? unchecked((int)0xFFFFFFFE) : unchecked((int)0xFFFFFFFF);
                 NativeMethods.DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPref, sizeof(int));
@@ -84,10 +97,23 @@ namespace AppGroup {
 
             static byte ToAlpha(double value) => (byte)Math.Round(Math.Clamp(value, 0, 1) * 255);
 
-            if (style == "Blur") {
+            if (style == "Blur" || style == "SoftBlur") {
                 var tint = Windows.UI.Color.FromArgb(255, r, g, b);
-                bool applied = translucent && _windowHelper.TrySetThinAcrylicTint(tint, (float)opacity);
-                PopupChrome.Background = new SolidColorBrush(applied ? Microsoft.UI.Colors.Transparent : tint);
+                if (style == "SoftBlur") {
+                    if (translucent && settings.PopupBlurStrength > 0) {
+                        _softBlur ??= SoftBlurLayer.TryCreate(this.GetWindowHandle());
+                        _softBlur?.SetStrength(settings.PopupBlurStrength);
+                        if (_softBlur == null) opacity = 1;
+                    }
+                    else {
+                        ReleaseSoftBlur();
+                    }
+                    PopupChrome.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(ToAlpha(opacity), r, g, b));
+                }
+                else {
+                    bool applied = translucent && _windowHelper.TrySetThinAcrylicTint(tint, (float)opacity);
+                    PopupChrome.Background = new SolidColorBrush(applied ? Microsoft.UI.Colors.Transparent : tint);
+                }
                 PopupChrome.BorderBrush = null;
                 PopupChrome.BorderThickness = new Thickness(0);
                 PopupChrome.CornerRadius = new CornerRadius(0);

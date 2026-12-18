@@ -19,13 +19,16 @@ namespace AppGroup {
             _appliedPopupStyle = style;
             IntPtr hwnd = this.GetWindowHandle();
 
-            if (style == "Default") {
+            bool blur = style == "Blur";
+            if (style == "Default" || blur) {
                 WindowFrameHelper.RestoreFrame(hwnd, ref _savedFrame);
-                _windowHelper.SetSystemBackdrop(WindowHelper.BackdropType.AcrylicBase);
                 _windowHelper.IsResizable = true;
                 _windowHelper.HasBorder = true;
-                int cornerPref = 0;
-                int borderColor = unchecked((int)0xFFFFFFFF);
+                _windowHelper.SetSystemBackdrop(blur
+                    ? WindowHelper.BackdropType.AcrylicThin
+                    : WindowHelper.BackdropType.AcrylicBase);
+                int cornerPref = blur ? 2 : 0;
+                int borderColor = blur ? unchecked((int)0xFFFFFFFE) : unchecked((int)0xFFFFFFFF);
                 NativeMethods.DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPref, sizeof(int));
                 NativeMethods.DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref borderColor, sizeof(int));
             }
@@ -80,6 +83,16 @@ namespace AppGroup {
             }
 
             static byte ToAlpha(double value) => (byte)Math.Round(Math.Clamp(value, 0, 1) * 255);
+
+            if (style == "Blur") {
+                var tint = Windows.UI.Color.FromArgb(255, r, g, b);
+                bool applied = translucent && _windowHelper.TrySetThinAcrylicTint(tint, (float)opacity);
+                PopupChrome.Background = new SolidColorBrush(applied ? Microsoft.UI.Colors.Transparent : tint);
+                PopupChrome.BorderBrush = null;
+                PopupChrome.BorderThickness = new Thickness(0);
+                PopupChrome.CornerRadius = new CornerRadius(0);
+                return;
+            }
 
             if (style == "Glass" && translucent) {
                 var fill = new LinearGradientBrush {

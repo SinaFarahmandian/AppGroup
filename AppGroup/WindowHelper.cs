@@ -282,13 +282,27 @@ namespace AppGroup {
                 ? DesktopAcrylicKind.Thin
                 : DesktopAcrylicKind.Base;
 
-            _acrylicController.AddSystemBackdropTarget(
-                _window.As<Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop>()
-            );
+            if (!_acrylicController.AddSystemBackdropTarget(
+                _window.As<Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop>())) {
+                CleanupSystemBackdrop();
+                _currentBackdropType = BackdropType.None;
+                return BackdropType.None;
+            }
             _acrylicController.SetSystemBackdropConfiguration(_configurationSource);
 
             _currentBackdropType = useThin ? BackdropType.AcrylicThin : BackdropType.AcrylicBase;
             return _currentBackdropType;
+        }
+
+        internal bool TrySetThinAcrylicTint(Windows.UI.Color tint, float opacity) {
+            if (_currentBackdropType != BackdropType.AcrylicThin || _acrylicController == null)
+                return false;
+
+            _acrylicController.FallbackColor = tint;
+            _acrylicController.TintColor = tint;
+            _acrylicController.TintOpacity = opacity;
+            _acrylicController.LuminosityOpacity = 0;
+            return true;
         }
 
         private void CleanupSystemBackdrop() {

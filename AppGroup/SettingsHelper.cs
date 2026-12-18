@@ -38,7 +38,7 @@ namespace AppGroup {
             settings.PopupOpacity = Math.Clamp(settings.PopupOpacity, 0, 100);
             settings.PopupGap = Math.Clamp(settings.PopupGap, 0, 40);
             if (settings.PopupStyle != "Default" && settings.PopupStyle != "Rounded"
-                && settings.PopupStyle != "Solid" && settings.PopupStyle != "Glass")
+                && settings.PopupStyle != "Solid" && settings.PopupStyle != "Glass" && settings.PopupStyle != "Blur")
                 settings.PopupStyle = "Default";
 
             if (TryParseHexColor(settings.PopupTintColor, out _, out _, out _))

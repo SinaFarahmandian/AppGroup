@@ -262,7 +262,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
                             <TextBlock Text="Popup style" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Choose the standard acrylic, a rounded tint, a solid color or a glass gradient."
+                            <TextBlock Text="Blur uses Windows acrylic and system corners. If transparency is unavailable, the background is solid."
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>
@@ -272,6 +272,7 @@
                             <ComboBoxItem Content="Rounded" Tag="Rounded"/>
                             <ComboBoxItem Content="Solid" Tag="Solid"/>
                             <ComboBoxItem Content="Glass" Tag="Glass"/>
+                            <ComboBoxItem Content="Blur" Tag="Blur"/>
                         </ComboBox>
                     </Grid>
                 </Border>
@@ -304,7 +305,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
                             <TextBlock Text="Background opacity" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Tint strength for Rounded and Glass."
+                            <TextBlock Text="Tint strength for Rounded, Glass and Blur."
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>

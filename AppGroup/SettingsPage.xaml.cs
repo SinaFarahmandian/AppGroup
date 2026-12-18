@@ -243,8 +243,8 @@ namespace AppGroup {
             bool appMode = theme == "AppMode";
 
             PopupStyleComboBox.IsEnabled = appMode;
-            CornerRadiusSlider.IsEnabled = appMode && style != "Default";
-            OpacitySlider.IsEnabled = appMode && (style == "Rounded" || style == "Glass");
+            CornerRadiusSlider.IsEnabled = appMode && style != "Default" && style != "Blur";
+            OpacitySlider.IsEnabled = appMode && (style == "Rounded" || style == "Glass" || style == "Blur");
             PopupTintComboBox.IsEnabled = appMode && style != "Default";
             PopupTintHexBox.IsEnabled = appMode && style != "Default";
             PopupStyleInfoBar.IsOpen = !appMode;

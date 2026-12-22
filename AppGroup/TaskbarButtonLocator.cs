@@ -2,61 +2,103 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 namespace AppGroup;
 
-// Finds a group's pinned taskbar button via UI Automation and returns its center in screen pixels.
-// Call from a worker thread: it makes cross-process calls into explorer.exe.
 internal static class TaskbarButtonLocator {
     private const int UIA_BoundingRectanglePropertyId = 30001, UIA_NamePropertyId = 30005;
     private const int TreeScope_Descendants = 4;
-    private const uint MONITOR_DEFAULTTONEAREST = 2;
+    private const int UIA_ControlTypePropertyId = 30003, UIA_ClassNamePropertyId = 30012;
+    private const int UIA_ButtonControlTypeId = 50000, UIA_ListItemControlTypeId = 50007;
 
-    public static bool TryFind(string groupName, int cursorX, int cursorY, out int x, out int y) {
-        x = y = 0;
-        var uia = (IUIAutomation)new CUIAutomation();
-        var all = uia.CreateTrueCondition();
-        IntPtr cursorMonitor = MonitorFromPoint(new PT { X = cursorX, Y = cursorY }, MONITOR_DEFAULTTONEAREST);
-
-        double bestCx = 0, bestCy = 0;
-        int bestKey = int.MaxValue;
+    public static async Task<NativeMethods.POINT> ResolveAsync(string groupName, NativeMethods.POINT click) {
+        var monitor = NativeMethods.MonitorFromPoint(click, NativeMethods.MONITOR_DEFAULTTONEAREST);
+        var info = new NativeMethods.MONITORINFO { cbSize = (uint)Marshal.SizeOf<NativeMethods.MONITORINFO>() };
+        if (!NativeMethods.GetMonitorInfo(monitor, ref info)) return click;
 
         foreach (var hwnd in TaskbarWindows()) {
-            bool haveTray = GetTrayRect(hwnd, out var trayRect);
-            bool haveBar = GetWindowRect(hwnd, out var bar);
-            int monitorPenalty = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) == cursorMonitor ? 0 : 10;
-            var arr = uia.ElementFromHandle(hwnd).FindAll(TreeScope_Descendants, all);
-            int n = arr.Length;
-            for (int i = 0; i < n; i++) {
-                var el = arr.GetElement(i);
-                if (el.GetCurrentPropertyValue(UIA_NamePropertyId) is not string name) continue;
-                int score = Score(name, groupName);
-                if (score < 0 || el.GetCurrentPropertyValue(UIA_BoundingRectanglePropertyId) is not double[] r
-                    || r.Length != 4 || r[2] <= 0 || r[3] <= 0) continue;
-                double cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
-                // skip notification-area icons (for example a "Show on Tray" icon with the same name)
-                if (haveTray && cx >= trayRect.Left && cx <= trayRect.Right && cy >= trayRect.Top && cy <= trayRect.Bottom) continue;
-                // skip anything outside the taskbar itself (for example the button's tooltip)
-                if (haveBar && (cx < bar.Left || cx >= bar.Right || cy < bar.Top || cy >= bar.Bottom)) continue;
-                // the button that was actually clicked wins over same-prefix names ("Downloads" vs "Downloads (2)")
-                bool hasClick = cursorX >= r[0] && cursorX < r[0] + r[2] && cursorY >= r[1] && cursorY < r[1] + r[3];
-                int key = monitorPenalty + score - (hasClick ? 100 : 0);
-                if (key >= bestKey) continue;
-                bestKey = key; bestCx = cx; bestCy = cy;
+            if (!GetWindowRect(hwnd, out var bar) || !OverBar(click, bar, info.rcMonitor)) continue;
+            if (GetTrayRect(hwnd, out var tray) && InStrip(click, tray, bar)) return click;
+            try {
+                return await Task.Run(() => FindButton(hwnd, groupName, click, bar)).WaitAsync(TimeSpan.FromMilliseconds(250));
+            }
+            catch (Exception ex) {
+                System.Diagnostics.Debug.WriteLine($"Taskbar button lookup: {ex.Message}");
+                return click;
             }
         }
+        return click;
+    }
 
-        if (bestKey == int.MaxValue) return false;
-        x = (int)Math.Round(bestCx);
-        y = (int)Math.Round(bestCy);
+    private static bool Horizontal(RC bar) => bar.Right - bar.Left >= bar.Bottom - bar.Top;
+
+    private static bool InStrip(NativeMethods.POINT click, RC bounds, RC bar) => Horizontal(bar)
+        ? click.X >= bounds.Left && click.X < bounds.Right
+        : click.Y >= bounds.Top && click.Y < bounds.Bottom;
+
+    private static bool OverBar(NativeMethods.POINT click, RC bar, NativeMethods.RECT screen) {
+        int width = bar.Right - bar.Left, height = bar.Bottom - bar.Top;
+        if (width <= 0 || height <= 0 || !InStrip(click, bar, bar)) return false;
+        if (Horizontal(bar)) {
+            if (bar.Top >= screen.bottom || bar.Bottom <= screen.top) return false;
+            int top = Math.Clamp(bar.Top, screen.top, Math.Max(screen.top, screen.bottom - height));
+            return click.Y >= top && click.Y < top + height;
+        }
+        if (bar.Left >= screen.right || bar.Right <= screen.left) return false;
+        int left = Math.Clamp(bar.Left, screen.left, Math.Max(screen.left, screen.right - width));
+        return click.X >= left && click.X < left + width;
+    }
+
+    private static NativeMethods.POINT FindButton(IntPtr hwnd, string groupName, NativeMethods.POINT click, RC bar) {
+        var uia = (IUIAutomation)new CUIAutomation();
+        try {
+            var hit = uia.ElementFromPoint(new PT { X = click.X, Y = click.Y });
+            if (TryCenter(hit, groupName, click, bar, out var center)) return center;
+        }
+        catch (COMException) { }
+
+        var elements = uia.ElementFromHandle(hwnd).FindAll(TreeScope_Descendants, uia.CreateTrueCondition());
+        int count = elements.Length;
+        for (int i = 0; i < count; i++) {
+            try {
+                if (TryCenter(elements.GetElement(i), groupName, click, bar, out var center)) return center;
+            }
+            catch (COMException) { }
+        }
+        return click;
+    }
+
+    private static bool TryCenter(IUIAutomationElement? element, string groupName, NativeMethods.POINT click,
+        RC bar, out NativeMethods.POINT center) {
+        center = click;
+        if (element?.GetCurrentPropertyValue(UIA_BoundingRectanglePropertyId) is not double[] r ||
+            !IsCandidate(click, bar, r)) return false;
+
+        string cls = element.GetCurrentPropertyValue(UIA_ClassNamePropertyId) as string ?? "";
+        if (!cls.Contains("TaskListButton", StringComparison.OrdinalIgnoreCase) &&
+            element.GetCurrentPropertyValue(UIA_ControlTypePropertyId) is not (UIA_ButtonControlTypeId or UIA_ListItemControlTypeId) &&
+            (element.GetCurrentPropertyValue(UIA_NamePropertyId) is not string name || !MatchesGroup(name, groupName)))
+            return false;
+
+        if (Horizontal(bar)) center.X = (int)Math.Round(r[0] + r[2] / 2);
+        else center.Y = (int)Math.Round(r[1] + r[3] / 2);
         return true;
     }
 
-    private static int Score(string name, string group) {
+    private static bool IsCandidate(NativeMethods.POINT click, RC bar, double[] r) {
+        if (r.Length != 4 || !(r[2] > 0 && r[3] > 0)) return false;
+        double cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+        if (!(cx >= bar.Left && cx < bar.Right && cy >= bar.Top && cy < bar.Bottom)) return false;
+        return Horizontal(bar)
+            ? click.X >= r[0] && click.X < r[0] + r[2] && r[2] < bar.Right - bar.Left
+            : click.Y >= r[1] && click.Y < r[1] + r[3] && r[3] < bar.Bottom - bar.Top;
+    }
+
+    private static bool MatchesGroup(string name, string group) {
         name = name.Trim('\u00A0', ' ');
-        if (name.Equals(group, StringComparison.OrdinalIgnoreCase)) return 0;
-        if (name.StartsWith(group, StringComparison.OrdinalIgnoreCase) && !char.IsLetterOrDigit(name[group.Length])) return 1;
-        return -1;
+        return name.StartsWith(group, StringComparison.OrdinalIgnoreCase) &&
+            (name.Length == group.Length || !char.IsLetterOrDigit(name[group.Length]));
     }
 
     private static bool GetTrayRect(IntPtr taskbar, out RC rect) {
@@ -84,7 +126,7 @@ internal static class TaskbarButtonLocator {
     private interface IUIAutomation {
         void CompareElements(); void CompareRuntimeIds(); void GetRootElement();
         IUIAutomationElement ElementFromHandle(IntPtr hwnd);
-        void ElementFromPoint(); void GetFocusedElement(); void GetRootElementBuildCache();
+        IUIAutomationElement ElementFromPoint(PT point); void GetFocusedElement(); void GetRootElementBuildCache();
         void ElementFromHandleBuildCache(); void ElementFromPointBuildCache(); void GetFocusedElementBuildCache();
         void CreateTreeWalker(); void ControlViewWalker(); void ContentViewWalker(); void RawViewWalker();
         void RawViewCondition(); void ControlViewCondition(); void ContentViewCondition(); void CreateCacheRequest();
@@ -108,6 +150,4 @@ internal static class TaskbarButtonLocator {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string cls, string? title);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string? title);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RC rect);
-    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
-    [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(PT pt, uint flags);
 }

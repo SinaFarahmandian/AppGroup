@@ -758,6 +758,8 @@ namespace AppGroup {
             bool sameGroupAsCurrent = string.Equals(_groupFilter, groupName, StringComparison.OrdinalIgnoreCase);
             // same place on screen = same anchor (a pinned click and a hotkey aimed at that icon match; the tray does not)
             var newPt = at ?? _lastClickPos;
+            if (fromClick && source == "pinned" && at == null && _parentPopup == null)
+                newPt = await TaskbarButtonLocator.ResolveAsync(groupName, newPt);
             bool sameSource = _openAnchor.HasValue &&
                 Math.Abs(_openAnchor.Value.X - newPt.X) < 60 && Math.Abs(_openAnchor.Value.Y - newPt.Y) < 60;
 
@@ -790,20 +792,8 @@ namespace AppGroup {
             _openSource = source;
             _openWasClick = fromClick;
             _ = Task.Run(() => Program.RecordLastGroup(groupName));
-            // Pinned-icon click: no point was sent, so snap the raw click to the center of the group's taskbar button
-            if (fromClick && at == null && _parentPopup == null && IsPointOnTaskbar(_lastClickPos)) {
-                var click = _lastClickPos;
-                at = await Task.Run(() => {
-                    try {
-                        return TaskbarButtonLocator.TryFind(groupName, click.X, click.Y, out int sx, out int sy)
-                            ? new NativeMethods.POINT { X = sx, Y = sy }
-                            : (NativeMethods.POINT?)null;
-                    }
-                    catch { return (NativeMethods.POINT?)null; }
-                });
-            }
-            _receivedCursorPos = at ?? _lastClickPos;
-            _openAnchor = at ?? _lastClickPos;
+            _receivedCursorPos = newPt;
+            _openAnchor = newPt;
             int seq = ++_openSeq;
 
             var tray = NativeMethods.FindWindow("Shell_TrayWnd", null);
@@ -823,16 +813,6 @@ namespace AppGroup {
             if (_parentPopup == null && _isPopupCurrentlyOpen && !_isClosing && !_folderOpening &&
                 !IsAnywhereInChain(NativeMethods.GetForegroundWindow()))
                 CloseAllPopups();
-        }
-        private static bool IsPointOnTaskbar(NativeMethods.POINT p) {
-            foreach (var cls in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" }) {
-                IntPtr h = IntPtr.Zero;
-                while ((h = NativeMethods.FindWindowEx(IntPtr.Zero, h, cls, null)) != IntPtr.Zero)
-                    if (NativeMethods.GetWindowRect(h, out var r) &&
-                        p.X >= r.left && p.X < r.right && p.Y >= r.top && p.Y < r.bottom)
-                        return true;
-            }
-            return false;
         }
         private void UpdateMainGridBackground(UISettings uiSettings) {
             var settings = SettingsHelper.GetCurrentSettings();

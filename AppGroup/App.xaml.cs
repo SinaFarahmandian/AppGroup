@@ -73,9 +73,9 @@ namespace AppGroup {
                     return;
                 }
 
-                if (cmdArgs.Length > 1) {
-                    //await InitializeJumpListAsync();
-                }
+                var initialAnchor = cmdArgs.Length > 1 && cmdArgs[1] is not ("EditGroupWindow" or "LaunchAll")
+                    ? TaskbarButtonLocator.ResolveAsync(cmdArgs[1], Program.InitialClickPos)
+                    : Task.FromResult(Program.InitialClickPos);
 
                 CreateAllWindows();
                 _ = Task.Run(() => JsonConfigHelper.CleanupStartAppShortcuts());
@@ -98,7 +98,8 @@ namespace AppGroup {
                         // Send group name first, then show
                         IntPtr popupHWnd = popupWindow?.GetWindowHandle() ?? IntPtr.Zero;
                         if (popupHWnd != IntPtr.Zero) {
-                            NativeMethods.SendString(popupHWnd, $"{command}|{Program.InitialClickPos.X},{Program.InitialClickPos.Y}");
+                            var anchor = await initialAnchor;
+                            NativeMethods.SendString(popupHWnd, $"{command}|{anchor.X},{anchor.Y}");
                         }
                     }
                 }

@@ -903,6 +903,48 @@ public const int COINIT_APARTMENTTHREADED = 0x2;
             return TaskbarPosition.Bottom;
         }
 
+        // Auto-hide can leave the whole monitor available as the work area. Reserve the
+        // expanded taskbar only for anchors in its strip, even if it has started sliding away.
+        private static bool TryReserveAutoHideTaskbar(POINT anchor, ref MONITORINFO mi, ref TaskbarPosition side) {
+            var screen = mi.rcMonitor;
+            foreach (var className in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" }) {
+                IntPtr hwnd = IntPtr.Zero;
+                while ((hwnd = FindWindowEx(IntPtr.Zero, hwnd, className, null!)) != IntPtr.Zero) {
+                    if (!GetWindowRect(hwnd, out var bar)) continue;
+                    int width = bar.right - bar.left, height = bar.bottom - bar.top;
+                    if (width <= 0 || height <= 0) continue;
+
+                    if (width >= height) {
+                        if (anchor.X < bar.left || anchor.X >= bar.right) continue;
+                        if (bar.top <= screen.top && bar.bottom > screen.top && anchor.Y < screen.top + height) {
+                            side = TaskbarPosition.Top;
+                            mi.rcWork.top = Math.Max(mi.rcWork.top, screen.top + height);
+                            return true;
+                        }
+                        if (bar.bottom >= screen.bottom && bar.top < screen.bottom && anchor.Y >= screen.bottom - height) {
+                            side = TaskbarPosition.Bottom;
+                            mi.rcWork.bottom = Math.Min(mi.rcWork.bottom, screen.bottom - height);
+                            return true;
+                        }
+                    }
+                    else {
+                        if (anchor.Y < bar.top || anchor.Y >= bar.bottom) continue;
+                        if (bar.left <= screen.left && bar.right > screen.left && anchor.X < screen.left + width) {
+                            side = TaskbarPosition.Left;
+                            mi.rcWork.left = Math.Max(mi.rcWork.left, screen.left + width);
+                            return true;
+                        }
+                        if (bar.right >= screen.right && bar.left < screen.right && anchor.X >= screen.right - width) {
+                            side = TaskbarPosition.Right;
+                            mi.rcWork.right = Math.Min(mi.rcWork.right, screen.right - width);
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
         public static void PositionWindowAboveTaskbar(IntPtr hWnd, bool show = true, POINT? cursorOverride = null) { 
             try {
                 if (!GetWindowRect(hWnd, out RECT wr)) { Debug.WriteLine("[Pos] GetWindowRect failed"); return; }
@@ -924,7 +966,7 @@ public const int COINIT_APARTMENTTHREADED = 0x2;
                 TaskbarPosition tbPos = GetTaskbarPosition(mi);
 
                 int spacing;
-                if (autoHide) {
+                if (autoHide && !TryReserveAutoHideTaskbar(cursor, ref mi, ref tbPos)) {
                     spacing = IsCursorOnTaskbar(cursor, mi, tbPos)
                         ? (int)Math.Round(baseTaskbarH * dpiScale)
                         : (int)Math.Round(11 * dpiScale);    // 6 + 5 original logic

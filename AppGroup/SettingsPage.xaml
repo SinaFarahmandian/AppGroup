@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Page x:Class="AppGroup.SettingsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:loc="using:AppGroup">
 
     <Page.Resources>
         <!-- Custom styles for better consistency -->
@@ -31,6 +32,41 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="0" Margin="20,0,20,20">
 
+                <!-- Language: first on the page so it can be found even when the UI language is unreadable -->
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="200"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <TextBlock loc:Loc.Uid="SettingsLanguage"
+                                       FontWeight="SemiBold"
+                                       FontSize="14"
+                                       TextWrapping="Wrap"/>
+                            <TextBlock loc:Loc.Uid="SettingsLanguageDesc"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Margin="0,2,0,0"
+                                       TextWrapping="Wrap"/>
+                            <HyperlinkButton loc:Loc.Uid="SettingsLanguageHelp"
+                                             NavigateUri="https://github.com/iandiv/AppGroup/blob/master/CONTRIBUTING-translations.md"
+                                             FontSize="12"
+                                             Padding="0"
+                                             Margin="0,4,0,0"/>
+                        </StackPanel>
+
+                        <!-- First item is fixed; the languages found in the Languages folder are added in code -->
+                        <ComboBox x:Name="LanguageComboBox"
+                                  Grid.Column="1"
+                                  VerticalAlignment="Center"
+                                  MinWidth="160">
+                            <ComboBoxItem loc:Loc.Uid="LanguageSystem" Tag="System"/>
+                        </ComboBox>
+                    </Grid>
+                </Border>
+
                 <!-- Application Section -->
 
                 <Border Style="{StaticResource SettingsCardStyle}">
@@ -41,11 +77,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Run at startup" 
+                            <TextBlock loc:Loc.Uid="SettingsRunAtStartup" 
                                      FontWeight="SemiBold"
                                      FontSize="14"
                                      TextWrapping="Wrap"/>
-                            <TextBlock Text="Automatically start the application when Windows starts"
+                            <TextBlock loc:Loc.Uid="SettingsRunAtStartupDesc"
                                      FontSize="12"
                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                      Margin="0,2,0,0"
@@ -71,11 +107,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Show system tray icon" 
+                            <TextBlock loc:Loc.Uid="SettingsTrayIcon" 
                        FontWeight="SemiBold"
                        FontSize="14"
                        TextWrapping="Wrap"/>
-                            <TextBlock Text="Display the application icon in the system tray"
+                            <TextBlock loc:Loc.Uid="SettingsTrayIconDesc"
                        FontSize="12"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Margin="0,2,0,0"
@@ -92,7 +128,7 @@
                     </Grid>
                 </Border>
 
-                <TextBlock VerticalAlignment="Center" Text="Animation" FontWeight="SemiBold" Margin="5,30,5,5"/>
+                <TextBlock VerticalAlignment="Center" loc:Loc.Uid="SettingsAnimationHeader" FontWeight="SemiBold" Margin="5,30,5,5"/>
 
                 <Border Style="{StaticResource SettingsCardStyle}">
                     <Grid>
@@ -102,11 +138,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Window "
+                            <TextBlock loc:Loc.Uid="SettingsWindowAnimation"
                      FontWeight="SemiBold"
                      FontSize="14"
                      TextWrapping="Wrap"/>
-                            <TextBlock Text="Animate window when opening and closing"
+                            <TextBlock loc:Loc.Uid="SettingsWindowAnimationDesc"
                      FontSize="12"
                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                      Margin="0,2,0,0"
@@ -131,11 +167,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Content "
+                            <TextBlock loc:Loc.Uid="SettingsContentAnimation"
        FontWeight="SemiBold"
        FontSize="14"
        TextWrapping="Wrap"/>
-                            <TextBlock Text="Animate items inside the group"
+                            <TextBlock loc:Loc.Uid="SettingsContentAnimationDesc"
        FontSize="12"
        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
        Margin="0,2,0,0"
@@ -151,7 +187,7 @@
                     </Grid>
                 </Border>
 
-                <TextBlock VerticalAlignment="Center" Text="Appearance" FontWeight="SemiBold" Margin="5,30,5,5"/>
+                <TextBlock VerticalAlignment="Center" loc:Loc.Uid="SettingsAppearanceHeader" FontWeight="SemiBold" Margin="5,30,5,5"/>
 
                 <Border Style="{StaticResource SettingsCardStyle}">
                     <Grid>
@@ -161,11 +197,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="App theme"
+                            <TextBlock loc:Loc.Uid="SettingsAppTheme"
                        FontWeight="SemiBold"
                        FontSize="14"
                        TextWrapping="Wrap"/>
-                            <TextBlock Text="Select which app theme to display"
+                            <TextBlock loc:Loc.Uid="SettingsAppThemeDesc"
                        FontSize="12"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Margin="0,2,0,0"
@@ -176,9 +212,9 @@
                   Grid.Column="1"
                   VerticalAlignment="Center"
                   SelectionChanged="ThemeComboBox_SelectionChanged">
-                            <ComboBoxItem Content="Light" Tag="Light"/>
-                            <ComboBoxItem Content="Dark" Tag="Dark"/>
-                            <ComboBoxItem Content="Use system setting" Tag="System"/>
+                            <ComboBoxItem loc:Loc.Uid="ThemeLight" Tag="Light"/>
+                            <ComboBoxItem loc:Loc.Uid="ThemeDark" Tag="Dark"/>
+                            <ComboBoxItem loc:Loc.Uid="ThemeSystem" Tag="System"/>
                         </ComboBox>
                     </Grid>
                 </Border>
@@ -190,19 +226,19 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Popup theme"
+                            <TextBlock loc:Loc.Uid="SettingsPopupTheme"
                        FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Select the theme for the popup window"
+                            <TextBlock loc:Loc.Uid="SettingsPopupThemeDesc"
                        FontSize="12"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Margin="0,2,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
 
                         <ComboBox x:Name="PopupThemeComboBox" Grid.Column="1" VerticalAlignment="Center" MinWidth="160">
-                            <ComboBoxItem Content="Light"        Tag="Light"/>
-                            <ComboBoxItem Content="Dark"         Tag="Dark"/>
-                            <ComboBoxItem Content="App mode "   Tag="AppMode"/>
-                            <ComboBoxItem Content="Windows mode " Tag="WindowsMode"/>
+                            <ComboBoxItem loc:Loc.Uid="ThemeLight"        Tag="Light"/>
+                            <ComboBoxItem loc:Loc.Uid="ThemeDark"         Tag="Dark"/>
+                            <ComboBoxItem loc:Loc.Uid="PopupThemeAppMode"   Tag="AppMode"/>
+                            <ComboBoxItem loc:Loc.Uid="PopupThemeWindowsMode" Tag="WindowsMode"/>
                         </ComboBox>
                     </Grid>
                 </Border>
@@ -215,10 +251,10 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                                <TextBlock Text="Accent color background"
+                                <TextBlock loc:Loc.Uid="SettingsAccentBackground"
                    FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
                                 <TextBlock x:Name="AccentBackgroundDescription" 
-                   Text="Use Windows accent color as popup background"
+                   loc:Loc.Uid="SettingsAccentBackgroundDesc"
                    FontSize="12"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                    Margin="0,2,0,0" TextWrapping="Wrap"/>
@@ -238,7 +274,7 @@
          Margin="0,8,0,0">
                             <InfoBar.Content>
                                 <TextBlock 
-            Text=" Only available when popup theme is set to Windows mode"
+            loc:Loc.Uid="SettingsAccentBackgroundInfo"
          
                                     TextAlignment="Left"
             FontSize="12"
@@ -251,8 +287,11 @@
                          IsOpen="False"
                          IsClosable="False"
                          Severity="Informational"
-                         Margin="0,8,0,8"
-                         Message="Popup style, corner radius, opacity and tint are only available when popup theme is set to App mode."/>
+                         Margin="0,8,0,8">
+                    <InfoBar.Content>
+                        <TextBlock loc:Loc.Uid="SettingsPopupStyleInfo" TextWrapping="Wrap"/>
+                    </InfoBar.Content>
+                </InfoBar>
 
                 <Border Style="{StaticResource SettingsCardStyle}">
                     <Grid>
@@ -261,19 +300,19 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Popup style" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Blur and Soft Blur use system corners. Soft Blur requires Windows 11 and transparency effects."
+                            <TextBlock loc:Loc.Uid="SettingsPopupStyle" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock loc:Loc.Uid="SettingsPopupStyleDesc"
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <ComboBox x:Name="PopupStyleComboBox" Grid.Column="1" VerticalAlignment="Center" MinWidth="160">
-                            <ComboBoxItem Content="Default" Tag="Default"/>
-                            <ComboBoxItem Content="Rounded" Tag="Rounded"/>
-                            <ComboBoxItem Content="Solid" Tag="Solid"/>
-                            <ComboBoxItem Content="Glass" Tag="Glass"/>
-                            <ComboBoxItem Content="Blur" Tag="Blur"/>
-                            <ComboBoxItem Content="Soft Blur" Tag="SoftBlur"/>
+                            <ComboBoxItem loc:Loc.Uid="SettingsPopupDefault" Tag="Default"/>
+                            <ComboBoxItem loc:Loc.Uid="SettingsPopupRounded" Tag="Rounded"/>
+                            <ComboBoxItem loc:Loc.Uid="SettingsPopupSolid" Tag="Solid"/>
+                            <ComboBoxItem loc:Loc.Uid="SettingsPopupGlass" Tag="Glass"/>
+                            <ComboBoxItem loc:Loc.Uid="SettingsPopupBlur" Tag="Blur"/>
+                            <ComboBoxItem loc:Loc.Uid="SettingsPopupSoftBlur" Tag="SoftBlur"/>
                         </ComboBox>
                     </Grid>
                 </Border>
@@ -285,8 +324,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Corner radius" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Roundness of the popup corners"
+                            <TextBlock loc:Loc.Uid="SettingsPopupRadius" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock loc:Loc.Uid="SettingsPopupRadiusDesc"
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>
@@ -305,8 +344,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Blur strength" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Blend the clear background with the Windows blur effect."
+                            <TextBlock loc:Loc.Uid="SettingsPopupBlurStrength" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock loc:Loc.Uid="SettingsPopupBlurStrengthDesc"
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>
@@ -325,8 +364,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Background opacity" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Controls how much of the tint color covers the background."
+                            <TextBlock loc:Loc.Uid="SettingsPopupOpacity" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock loc:Loc.Uid="SettingsPopupOpacityDesc"
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>
@@ -345,17 +384,17 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Tint color" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Auto follows the theme. Accent uses the Windows accent color. Custom uses a hex color."
+                            <TextBlock loc:Loc.Uid="SettingsPopupTint" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock loc:Loc.Uid="SettingsPopupTintDesc"
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <ComboBox x:Name="PopupTintComboBox" MinWidth="110">
-                                <ComboBoxItem Content="Auto" Tag="Auto"/>
-                                <ComboBoxItem Content="Accent" Tag="Accent"/>
-                                <ComboBoxItem Content="Custom" Tag="Custom"/>
+                                <ComboBoxItem loc:Loc.Uid="SettingsPopupAuto" Tag="Auto"/>
+                                <ComboBoxItem loc:Loc.Uid="SettingsPopupAccent" Tag="Accent"/>
+                                <ComboBoxItem loc:Loc.Uid="SettingsPopupCustom" Tag="Custom"/>
                             </ComboBox>
                             <TextBox x:Name="PopupTintHexBox" Width="110" MaxLength="7" PlaceholderText="#RRGGBB" Visibility="Collapsed"/>
                         </StackPanel>
@@ -369,8 +408,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Distance from taskbar" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                            <TextBlock Text="Space between a pinned group popup and the taskbar"
+                            <TextBlock loc:Loc.Uid="SettingsPopupGap" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock loc:Loc.Uid="SettingsPopupGapDesc"
                                        FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,2,0,0" TextWrapping="Wrap"/>
@@ -382,7 +421,7 @@
                     </Grid>
                 </Border>
 
-                <TextBlock VerticalAlignment="Center" Text="Others" FontWeight="SemiBold" Margin="5,30,5,5"/>
+                <TextBlock VerticalAlignment="Center" loc:Loc.Uid="SettingsOthersHeader" FontWeight="SemiBold" Margin="5,30,5,5"/>
                 <Border Style="{StaticResource SettingsCardStyle}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -391,11 +430,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Enable &quot;Launch All&quot;"
+                            <TextBlock loc:Loc.Uid="SettingsLaunchAll"
                      FontWeight="SemiBold"
                      FontSize="14"
                      TextWrapping="Wrap"/>
-                            <TextBlock Text="Show 'Launch All' option in the right-click menu"
+                            <TextBlock loc:Loc.Uid="SettingsLaunchAllDesc"
                      FontSize="12"
                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                      Margin="0,2,0,0"
@@ -418,11 +457,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="Grayscale icon"
+                            <TextBlock loc:Loc.Uid="SettingsGrayscaleIcon"
                                      FontWeight="SemiBold"
                                      FontSize="14"
                                      TextWrapping="Wrap"/>
-                            <TextBlock Text="Show the icon in grayscale when the group is showing"
+                            <TextBlock loc:Loc.Uid="SettingsGrayscaleIconDesc"
                                      FontSize="12"
                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                      Margin="0,2,0,0"
@@ -439,9 +478,9 @@
                                    />
                     </Grid>
                 </Border>
-              
 
-                
+
+
             </StackPanel>
         </ScrollViewer>
     </Grid>
